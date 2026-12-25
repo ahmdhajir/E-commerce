@@ -109,57 +109,135 @@ tips=['راجع رصيد الأصناف اللي بتنقص أول كل شيفت
 F=['t1','t2','t3','t4','t5','drv','val'],$=i=>document.getElementById(i),
 day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')},
 esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const times=F.slice(0,5),timeNames=['الاستلام','التجهيز','خروج المندوب','التسليم','رجوع المندوب'];
+const norm=s=>String(s).normalize('NFKC').trim().toLowerCase().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
+const orderKey=o=>JSON.stringify([norm(o.src),norm(o.inv)]);
+const rowId=o=>String(o.id);
+const totalOK=v=>Number.isSafeInteger(v)&&v>=0;
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+const clock=s=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s)?Number(s.slice(0,2))*60+Number(s.slice(3)):null;
+function timeValues(o){
+  const v=times.map((k,i)=>{const t=clock(o[k]);return t===null?null:t+(o.next?.[i]===true?1440:0)});
+  let last=null;
+  for(let i=0;i<v.length;i++){
+    if(o[times[i]]&&v[i]===null||v[i]!==null&&last!==null&&v[i]<last)return null;
+    if(v[i]!==null)last=v[i];
+  }
+  return v;
+}
+function acceptTimes(o,old){
+  if(old&&times.every(k=>(o[k]||'')===(old[k]||''))&&timeValues(old))return true;
+  let last=null,offset=0;
+  o.next=times.map(()=>false);
+  for(let i=0;i<times.length;i++){
+    if(!o[times[i]])continue;
+    const t=clock(o[times[i]]);
+    if(t===null||last!==null&&t+offset<last&&(offset||!confirm(`توقيت ${timeNames[i]} قبل التوقيت اللي قبله. هل ${timeNames[i]} حصل في اليوم التالي؟`))){
+      $('msg').textContent='الأوقات لازم تكون بالترتيب.';$('more').open=true;$(times[i]).focus();return false;
+    }
+    if(last!==null&&t+offset<last)offset=1440;
+    o.next[i]=offset!==0;last=t+offset;
+  }
+  return true;
+}
+function observed(d){return new Set(db.orders.filter(o=>o.date===d).map(orderKey)).size}
+const duplicateText='رقم الفاتورة ده متسجل قبل كده لنفس المصدر.';
+const dateError='اختار تاريخ صحيح لحد النهارده.';
 let db={orders:[],totals:{}},edit=null,del=null,period='week',fresh=null;
 try{db=JSON.parse(localStorage.getItem('ops'))||db}catch(e){}
-function keep(){try{localStorage.setItem('ops',JSON.stringify(db));$('msg').textContent=''}catch(e){$('msg').textContent='المتصفح مش قادر يحفظ البيانات؛ هتضيع لما تقفل الصفحة.'}}
-function list(){const t=db.orders.filter(o=>o.date==day()).reverse();
-$('list').innerHTML=t.map(o=>`<tr class="${o.id==fresh?'new':''}"><td>${esc(o.inv)}</td><td>${esc(o.src.slice(2))}</td><td class="bad">${causes[o.cause]}</td><td>${esc(o.drv||'')}</td><td><button data-e="${o.id}">تعديل</button> <button data-d="${o.id}">${del==o.id?'تأكيد المسح':'مسح'}</button></td></tr>`).join('')||'<tr><td colspan="5">مفيش مشاكل متسجلة النهارده. اكتب رقم الفاتورة وابدأ.</td></tr>';
-$('total').value=db.totals[$('tdate').value]??''}
-$('form').onsubmit=e=>{e.preventDefault();const inv=$('inv').value.trim();if(!inv)return;
-const old=db.orders.find(o=>o.id==edit),o={id:old?old.id:Date.now(),date:old?old.date:day(),inv,src:$('src').value,cause:+$('cause').value};
-F.forEach(k=>o[k]=$(k).value);
-old?Object.assign(old,o):db.orders.push(o);fresh=o.id;reset();keep();list()};
+function keep(next=db){try{localStorage.setItem('ops',JSON.stringify(next));db=next;$('msg').textContent='';return true}catch(e){$('msg').textContent='المتصفح مش قادر يحفظ البيانات؛ هتضيع لما تقفل الصفحة.';return false}}
+function list(){const d=$('tdate').value,t=db.orders.filter(o=>o.date===d).reverse();
+$('list').innerHTML=t.map(o=>`<tr class="${rowId(o)===fresh?'new':''}"><td>${esc(o.inv)}</td><td>${esc(o.src.slice(2))}</td><td class="bad">${causes[o.cause]}</td><td>${esc(o.drv||'')}</td><td><button data-e="${esc(rowId(o))}">تعديل</button> <button data-d="${esc(rowId(o))}">${del===rowId(o)?'تأكيد المسح':'مسح'}</button></td></tr>`).join('')||'<tr><td colspan="5">'+(d===day()?'مفيش مشاكل متسجلة النهارده. اكتب رقم الفاتورة وابدأ.':'مفيش مشاكل متسجلة في اليوم ده.')+'</td></tr>';
+$('total').value=db.totals[d]??''}
+$('form').onsubmit=e=>{
+  e.preventDefault();const inv=$('inv').value.trim(),date=$('tdate').value;
+  if(!inv)return;
+  if(!validDate(date)||date>day()){$('msg').textContent=dateError;$('tdate').focus();return}
+  const old=db.orders.find(o=>rowId(o)===edit), now=Date.now(),id=old?old.id:db.orders.reduce((n,x)=>typeof x.id==='number'&&x.id>=n?x.id+1:n,now),o={...old,id,date,inv,src:$('src').value,cause:+$('cause').value,updatedAt:now};
+  F.forEach(k=>o[k]=$(k).value);
+  const peers=db.orders.filter(x=>rowId(x)!==edit&&orderKey(x)===orderKey(o)), same=old&&orderKey(old)===orderKey(o)&&+old.cause===o.cause;
+  if(peers.length&&!same){
+    if(peers.some(x=>+x.cause===o.cause)){$('msg').textContent=duplicateText;$('inv').focus();return}
+    if(!confirm(`${duplicateText} تسجّل سبب تاني لنفس الأوردر؟`)){$('msg').textContent=duplicateText;$('inv').focus();return}
+  }
+  if(!acceptTimes(o,old))return;
+  const next={...db,orders:old?db.orders.map(x=>rowId(x)===edit?o:x):[...db.orders,o]};
+  if(!keep(next))return;
+  fresh=rowId(o);del=null;reset();list();fresh=null;
+};
 function reset(){edit=null;$('form').reset();$('more').open=false;$('save').textContent='سجل الأوردر';$('inv').focus()}
-$('form').onkeydown=e=>{if(e.key=='Enter'&&e.target.tagName!='BUTTON'&&e.target.tagName!='SUMMARY'){e.preventDefault();$('form').requestSubmit()}if(e.key=='Escape')reset()};
-addEventListener('keydown',e=>{if(e.key=='F2'&&!$('log').hidden){e.preventDefault();$('more').open=!$('more').open;$($('more').open?'t1':'inv').focus()}});
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=+(b.dataset.e||b.dataset.d),o=db.orders.find(x=>x.id==id);
-if(b.dataset.e){edit=id;['inv','src','cause',...F].forEach(k=>$(k).value=o[k]??'');$('more').open=F.some(k=>k!='val'&&o[k]);$('save').textContent='احفظ التعديل';$('inv').focus()}
-else if(del==id){db.orders=db.orders.filter(x=>x.id!=id);del=null;if(edit==id)reset();keep();list()}
+$('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!='BUTTON'&&e.target.tagName!='SUMMARY'){e.preventDefault();$('form').requestSubmit()}if(e.key==='Escape')reset()};
+addEventListener('keydown',e=>{if(e.key==='F2'&&!$('log').hidden){e.preventDefault();$('more').open=!$('more').open;$($('more').open?'t1':'inv').focus()}});
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.e??b.dataset.d,o=db.orders.find(x=>rowId(x)===id);if(!o)return;
+if(b.dataset.e!==undefined){edit=id;['inv','src','cause',...F].forEach(k=>$(k).value=o[k]??'');$('more').open=F.some(k=>k!='val'&&o[k]);$('save').textContent='احفظ التعديل';$('inv').focus()}
+else if(del===id){if(keep({...db,orders:db.orders.filter(x=>rowId(x)!==id)})){del=null;if(edit===id)reset();list()}}
 else{del=id;list()}};
-$('tdate').value=$('tdate').max=day();$('tdate').onchange=list;
-$('total').oninput=()=>{const v=$('total').value,d=$('tdate').value;if(!d)return;v===''?delete db.totals[d]:db.totals[d]=+v;keep()};
+$('tdate').value=$('tdate').max=day();
+$('tdate').onfocus=()=>{$('tdate').max=day()};
+$('tdate').onchange=()=>{del=null;$('msg').textContent='';list()};
+function readTotal(){
+  const input=$('total'),d=$('tdate').value,v=input.valueAsNumber;
+  if(!validDate(d)||d>day())return {error:dateError};
+  if(input.validity.badInput||input.value!==''&&!totalOK(v))return {error:'إجمالي الأوردرات لازم يكون عدد صحيح من صفر أو أكتر.'};
+  if(input.value!==''&&v<observed(d))return {error:'الإجمالي أقل من عدد الأوردرات اللي فيها مشاكل في اليوم ده.'};
+  return {d,v:input.value===''?null:v};
+}
+$('total').oninput=()=>{$('msg').textContent=readTotal().error??''};
+$('total').onchange=()=>{
+  const {d,v,error}=readTotal();
+  if(error){$('msg').textContent=error;return}
+  const totals={...db.totals};if(v===null)delete totals[d];else totals[d]=v;
+  keep({...db,totals});
+};
+$('total').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('total').blur()}};
 const shift=(s,n)=>new Date(Date.parse(s+'T00:00Z')+n*864e5).toISOString().slice(0,10),
 span=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5)+1,
 nice=s=>s.split('-').reverse().join('/'),
 view=id=>[...document.querySelectorAll(id)];
 let cards=[],card=0,current='log',solKey=null;
-function stats(a,b){const o=db.orders.filter(x=>x.date>=a&&x.date<=b),
-used=[...new Set([...o.map(x=>x.date),...Object.keys(db.totals).filter(d=>d>=a&&d<=b)])],
-missing=used.filter(d=>db.totals[d]==null||db.totals[d]<o.filter(x=>x.date==d).length).sort(),
-full=used.length>0&&!missing.length,total=used.reduce((s,d)=>s+(db.totals[d]||0),0),
-avg=(i,j)=>{const m=s=>s.split(':').reduce((h,n)=>h*60+ +n,0),v=o.filter(x=>x[i]&&x[j]).map(x=>(m(x[j])-m(x[i])+1440)%1440);return v.length?Math.round(v.reduce((s,n)=>s+n)/v.length):null},
-c=causes.map((_,i)=>o.filter(x=>x.cause==i).length);
-return{o,c,used,missing,full,total,v:[full?total:null,full&&total?Math.round(o.length/total*1000)/10:null,avg('t1','t2'),avg('t3','t4')],daily:full?Math.round(total/used.length*10)/10:null}}
+function stats(a,b){
+  const grouped=new Map(),byDay=new Map();
+  for(const o of db.orders){
+    if(o.date<a||o.date>b)continue;
+    const k=orderKey(o);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(o);
+    if(!byDay.has(o.date))byDay.set(o.date,new Set());byDay.get(o.date).add(k);
+  }
+  let covered=0,total=0;
+  for(const [date,v] of Object.entries(db.totals)){
+    if(!validDate(date)||date<a||date>b)continue;
+    if(totalOK(v)&&v>=(byDay.get(date)?.size??0)){covered++;total+=v}
+  }
+  const elapsed=span(a,b),full=covered===elapsed,c=causes.map(()=>0);
+  const o=[...grouped.values()].map(g=>{
+    g.sort((x,y)=>(Number(x.updatedAt)||Number(x.id)||0)-(Number(y.updatedAt)||Number(y.id)||0));
+    const reasons=new Set(g.map(x=>+x.cause));for(const i of reasons)if(i in c)c[i]++;
+    const latest=g.at(-1),terminal=g.findLast(x=>+x.cause>=2),money=g.findLast(x=>x.val!=null&&x.val!==''&&Number.isFinite(+x.val)&&+x.val>=0);
+    const durations=(i,j)=>{for(let r=g.length-1;r>=0;r--){const v=timeValues(g[r]);if(v&&v[i]!==null&&v[j]!==null)return v[j]-v[i]}return null};
+    return {...latest,cause:+(terminal??latest).cause,val:money?.val??'',prep:durations(0,1),delivery:durations(2,3)};
+  });
+  const avg=k=>{const v=o.map(x=>x[k]).filter(x=>x!==null);return v.length?Math.round(v.reduce((s,n)=>s+n,0)/v.length):null};
+  return {o,c,covered,elapsed,full,total,v:[full?total:null,full&&total?Math.round(o.length/total*1000)/10:null,avg('prep'),avg('delivery')],daily:full?Math.round(total/elapsed*10)/10:null};
+}
 function ranges(){let a,b;if(period=='custom'){a=$('from').value;b=$('to').value}else{b=day();a=day(period=='day'?0:6)}
-if(!a||!b||a>b)return{err:'اختار تاريخ البداية والنهاية بالترتيب.'};
+if(!validDate(a)||!validDate(b)||a>b||b>day())return{err:'اختار تاريخ البداية والنهاية بالترتيب ولحد النهارده.'};
 let x=$('cfrom').value,y=$('cto').value;
-if(!x&&!y){y=shift(a,-1);x=shift(y,1-span(a,b))}else if(!x||!y||x>y)return{err:'كمّل تاريخين المقارنة بالترتيب، أو سيبهم فاضيين.'};
-return{a,b,x,y,overlap:x<=b&&y>=a}}
-const gap=(s,name)=>!s.used.length?`مفيش بيانات في ${name}.`:s.missing.length?`في ${name} الإجمالي ناقص أو أقل من المسجل يوم: ${s.missing.map(nice).join('، ')}.`:'';
+if(!x&&!y){y=shift(a,-1);x=shift(y,1-span(a,b))}else if(!validDate(x)||!validDate(y)||x>y||y>day())return{err:'كمّل تاريخين المقارنة بالترتيب ولحد النهارده، أو سيبهم فاضيين.'};
+return{a,b,x,y,overlap:x<=b&&y>=a,unequal:span(a,b)!==span(x,y)}}
+const gap=(s,name)=>s.full?'':`اتسجل ${s.covered} من ${s.elapsed} أيام في ${name}.`;
 function verdict(n,o){if(n==null||o==null)return['مفيش حكم',''];const d=Math.round((n-o)*10)/10;return d==0?['ثابت','']:d<0?[`تحسن (أقل ${-d})`,'good']:[`تراجع (أزيد ${d})`,'bad']}
-function report(){remind();const r=ranges(),err=r.err,none={o:[],c:[0,0,0,0],used:[],missing:[],full:false,total:0,v:[null,null,null,null],daily:null},
-d=err?none:stats(r.a,r.b),q=err?none:stats(r.x,r.y),n=d.o.length,m=q.o.length,max=Math.max(...d.c),tie=d.c.filter(x=>x==max).length>1,top=d.c.indexOf(max),ok=d.full&&q.full;
+function report(){remind();const r=ranges(),err=r.err,none={o:[],c:[0,0,0,0],full:false,covered:0,elapsed:0,total:0,v:[null,null,null,null],daily:null},
+d=err?none:stats(r.a,r.b),q=err?none:stats(r.x,r.y),n=d.o.length,m=q.o.length,max=Math.max(...d.c),tie=d.c.filter(x=>x==max).length>1,top=d.c.indexOf(max),ok=d.full&&q.full&&!r.overlap&&!r.unequal,reasonCount=d.c.reduce((sum,x)=>sum+x,0);
 $('basis').textContent=err||[`الفترة: ${nice(r.a)} إلى ${nice(r.b)}، والمقارنة: ${nice(r.x)} إلى ${nice(r.y)}.`,gap(d,'الفترة الحالية'),gap(q,'فترة المقارنة'),r.overlap?'خلي بالك: الفترتين متداخلتين.':'','متوسط الوقت من الأوردرات المسجلة بس.'].filter(Boolean).join(' ');
 const names=['عدد الأوردرات','نسبة المشاكل %','متوسط التجهيز (دقيقة)','متوسط التوصيل (دقيقة)'],goal=[null,5,12,40];
 $('kpis').innerHTML=names.map((t,i)=>{const v=d.v[i],g=goal[i];let j=['مفيش حكم',''];
-if(i)j=verdict(v,q.v[i]);else if(d.daily!=null&&q.daily!=null)j=[`${d.daily} في اليوم مقابل ${q.daily}`,''];
+if(i&&ok)j=verdict(v,q.v[i]);else if(!i&&ok&&d.daily!=null&&q.daily!=null)j=[`${d.daily} في اليوم مقابل ${q.daily}`,''];
 return`<div><h2>${t}</h2><div class="flaps" role="img" aria-label="${v??'لا يوجد'}">${[...String(v??'–')].map(x=>`<span class="f flip"><b>${x}</b></span>`).join('')}</div>${g?`<div class="note ${v==null?'':v>g?'bad':'good'}">الهدف ${g}</div>`:''}<div class="note ${j[1]}">${j[0]}</div></div>`}).join('');
-$('rows').innerHTML=causes.map((t,i)=>{const s=n?Math.round(d.c[i]/n*100):0;let w=['مفيش حكم',''];
+$('rows').innerHTML=causes.map((t,i)=>{const s=reasonCount?Math.round(d.c[i]/reasonCount*100):0;let w=['مفيش حكم',''];
 if(ok&&d.total&&q.total){const diff=Math.round((d.c[i]/d.total-q.c[i]/q.total)*1000)/10;w=diff>0?['زاد','bad']:diff<0?['قل','good']:['ثابت','']}
 return`<tr><td>${t}</td><td class="n">${d.c[i]}</td><td>${s}%</td><td class="${w[1]}">${w[0]} (${d.c[i]} مقابل ${q.c[i]})</td><td class="${max&&d.c[i]==max?'bad':''}">${max&&d.c[i]==max?'ابدأ بيها':'متابعة'}</td></tr>`}).join('');
 const clear=n>0&&!tie;
 $('tip').textContent=!n?'سجّل أول مشكلة عشان يطلع اقتراح.':tie?'أكتر من سبب متساويين؛ استنى بيانات أكتر قبل ما تقترح حل.':tips[top];
-$('why').textContent=clear?`${causes[top]}: ${max} من ${n} مشاكل`:'';
+$('why').textContent=clear?`${causes[top]}: ${max} من ${reasonCount} مشاكل`:'';
 solKey=clear?top:null;
 const mo=money(d.o),before=money(q.o).text;
 $('money').textContent=mo.text||'اكتب قيمة الأوردر وانت بتسجل عشان يظهر الأثر.';
@@ -167,7 +245,7 @@ $('mnote').textContent=[mo.none,before?'الفترة التانية: '+before:''
 const when=err?'':period=='day'?'النهارده':`من ${nice(r.a)} لـ ${nice(r.b)}`;
 cards=[['الوضع',err||(d.full?`${when} كان عندنا ${d.total} أوردر، منهم ${n} فيهم مشكلة${d.total?` (${d.v[1]}%)`:''}.`:gap(d,'الفترة الحالية'))],
 ['المقارنة',err||(ok&&d.v[1]!=null&&q.v[1]!=null?(d.v[1]==q.v[1]?`نسبة المشاكل ثابتة على ${d.v[1]}%`:`نسبة المشاكل ${d.v[1]<q.v[1]?'نزلت':'زادت'} من ${q.v[1]}% لـ ${d.v[1]}%`)+`، مقارنة بالفترة من ${nice(r.x)} لـ ${nice(r.y)}.`:gap(d,'الفترة الحالية')+' '+gap(q,'فترة المقارنة')||'مفيش أوردرات كفاية للمقارنة.')],
-['السبب',clear?`أكتر مشكلة هي "${causes[top]}"، اتكررت ${max} من ${n}.`:$('tip').textContent],
+['السبب',clear?`أكتر مشكلة هي "${causes[top]}"، اتكررت ${max} من ${reasonCount}.`:$('tip').textContent],
 ['الأثر',err||mo.text||'مفيش قيم متسجلة للفترة دي.'],
 ['الحل',clear?'اقتراحي:':'لسه مفيش سبب واضح نبني عليه حل.'],
 ['الطلب',clear?'محتاج موافقتك نجرب الحل ده أسبوع، ونراجع الأرقام بعده.':'محتاجين نكمّل تسجيل أسبوع كمان، وبعدها أرجعلك بالأرقام.']];
@@ -179,8 +257,7 @@ function remind(){const since=db.backupAt||dates(db)[0];$('warn').textContent=si
 $('bsave').onclick=async()=>{if(!dl){if(window.claude)return say('الحفظ مش متاح هنا.');
 const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));l.download=`operations-backup-${day()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);db.backupAt=day();keep();remind();return say('اتبعتت للتنزيلات. اتأكد إن الملف موجود.')}
 try{await dl.save({filename:`operations-backup-${day()}.json`,data:JSON.stringify(db)});db.backupAt=day();keep();remind();say('النسخة اتحفظت.')}catch(e){say('النسخة ما اتحفظتش. جرب تاني.')}};
-const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s),
-valid=d=>d&&Array.isArray(d.orders)&&d.totals&&d.orders.every(o=>o&&typeof o.id=='number'&&isDate(o.date)&&typeof o.inv=='string'&&typeof o.src=='string'&&causes[o.cause])&&Object.entries(d.totals).every(([k,v])=>isDate(k)&&typeof v=='number');
+const valid=d=>d&&Array.isArray(d.orders)&&d.totals&&d.orders.every(o=>o&&(typeof o.id==='number'||typeof o.id==='string')&&validDate(o.date)&&typeof o.inv==='string'&&typeof o.src==='string'&&causes[o.cause])&&Object.entries(d.totals).every(([k,v])=>validDate(k)&&typeof v==='number');
 const done=()=>{pending=null;$('byes').hidden=$('bno').hidden=true};
 $('bload').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;done();
