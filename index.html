@@ -68,6 +68,7 @@ textarea{width:100%;min-height:110px;font:600 20px/1.7 Alexandria,Tahoma,sans-se
 <label>المصدر<select id="src"><option>1 واتساب</option><option>2 تليفون</option><option>3 ويب سايت</option></select></label>
 <label>المشكلة<select id="cause"><option value="0">1 صنف ناقص</option><option value="1">2 تأخير المندوب</option><option value="2">3 إلغاء</option><option value="3">4 مرتجع</option></select></label>
 </div>
+<div class="line" style="margin-top:12px"><label>قيمة الأوردر بالريال (اختياري)<input type="number" min="0" step="0.01" id="val"></label></div>
 <details id="more"><summary>تفاصيل الأوردر (F2)</summary>
 <div class="line">
 <label>الاستلام<input type="time" id="t1"></label>
@@ -92,6 +93,7 @@ textarea{width:100%;min-height:110px;font:600 20px/1.7 Alexandria,Tahoma,sans-se
 <div id="rep" hidden>
 <section class="kpis" id="kpis"></section>
 <div class="scroll"><table><thead><tr><th>سبب المشكلة</th><th>المرات</th><th>من إجمالي المشاكل</th><th>مقارنة بالفترة التانية</th><th>الحالة</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section class="tip"><h2>الأثر بالريال</h2><p id="money"></p><div class="note" id="mnote"></div></section>
 <section class="tip"><h2>اقتراح الأداة</h2><p id="tip"></p><div class="note" id="why"></div></section>
 <section style="margin-top:28px"><h2>النسخة الاحتياطية</h2>
 <p class="note bad" id="warn"></p>
@@ -104,7 +106,7 @@ textarea{width:100%;min-height:110px;font:600 20px/1.7 Alexandria,Tahoma,sans-se
 <script>
 const causes=['صنف ناقص','تأخير المندوب','إلغاء','مرتجع'],
 tips=['راجع رصيد الأصناف اللي بتنقص أول كل شيفت، وجرّبها أسبوع.','حدد ساعات التأخير وجهّز أوردراتها بدري أو اطلب مندوب زيادة وقتها.','سجّل سبب كل إلغاء، وأكّد الأصناف والسعر والوقت مع العميل قبل التجهيز.','راجع الأوردر مع الفاتورة صنف صنف قبل خروج المندوب.'],
-F=['t1','t2','t3','t4','t5','drv'],$=i=>document.getElementById(i),
+F=['t1','t2','t3','t4','t5','drv','val'],$=i=>document.getElementById(i),
 day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')},
 esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let db={orders:[],totals:{}},edit=null,del=null,period='week',fresh=null;
@@ -121,7 +123,7 @@ function reset(){edit=null;$('form').reset();$('more').open=false;$('save').text
 $('form').onkeydown=e=>{if(e.key=='Enter'&&e.target.tagName!='BUTTON'&&e.target.tagName!='SUMMARY'){e.preventDefault();$('form').requestSubmit()}if(e.key=='Escape')reset()};
 addEventListener('keydown',e=>{if(e.key=='F2'&&!$('log').hidden){e.preventDefault();$('more').open=!$('more').open;$($('more').open?'t1':'inv').focus()}});
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=+(b.dataset.e||b.dataset.d),o=db.orders.find(x=>x.id==id);
-if(b.dataset.e){edit=id;['inv','src','cause',...F].forEach(k=>$(k).value=o[k]??'');$('more').open=F.some(k=>o[k]);$('save').textContent='احفظ التعديل';$('inv').focus()}
+if(b.dataset.e){edit=id;['inv','src','cause',...F].forEach(k=>$(k).value=o[k]??'');$('more').open=F.some(k=>k!='val'&&o[k]);$('save').textContent='احفظ التعديل';$('inv').focus()}
 else if(del==id){db.orders=db.orders.filter(x=>x.id!=id);del=null;if(edit==id)reset();keep();list()}
 else{del=id;list()}};
 $('tdate').value=$('tdate').max=day();$('tdate').onchange=list;
@@ -159,10 +161,14 @@ const clear=n>0&&!tie;
 $('tip').textContent=!n?'سجّل أول مشكلة عشان يطلع اقتراح.':tie?'أكتر من سبب متساويين؛ استنى بيانات أكتر قبل ما تقترح حل.':tips[top];
 $('why').textContent=clear?`${causes[top]}: ${max} من ${n} مشاكل`:'';
 solKey=clear?top:null;
+const mo=money(d.o),before=money(q.o).text;
+$('money').textContent=mo.text||'اكتب قيمة الأوردر وانت بتسجل عشان يظهر الأثر.';
+$('mnote').textContent=[mo.none,before?'الفترة التانية: '+before:''].filter(Boolean).join(' ');
 const when=err?'':period=='day'?'النهارده':`من ${nice(r.a)} لـ ${nice(r.b)}`;
 cards=[['الوضع',err||(d.full?`${when} كان عندنا ${d.total} أوردر، منهم ${n} فيهم مشكلة${d.total?` (${d.v[1]}%)`:''}.`:gap(d,'الفترة الحالية'))],
 ['المقارنة',err||(ok&&d.v[1]!=null&&q.v[1]!=null?(d.v[1]==q.v[1]?`نسبة المشاكل ثابتة على ${d.v[1]}%`:`نسبة المشاكل ${d.v[1]<q.v[1]?'نزلت':'زادت'} من ${q.v[1]}% لـ ${d.v[1]}%`)+`، مقارنة بالفترة من ${nice(r.x)} لـ ${nice(r.y)}.`:gap(d,'الفترة الحالية')+' '+gap(q,'فترة المقارنة')||'مفيش أوردرات كفاية للمقارنة.')],
 ['السبب',clear?`أكتر مشكلة هي "${causes[top]}"، اتكررت ${max} من ${n}.`:$('tip').textContent],
+['الأثر',err||mo.text||'مفيش قيم متسجلة للفترة دي.'],
 ['الحل',clear?'اقتراحي:':'لسه مفيش سبب واضح نبني عليه حل.'],
 ['الطلب',clear?'محتاج موافقتك نجرب الحل ده أسبوع، ونراجع الأرقام بعده.':'محتاجين نكمّل تسجيل أسبوع كمان، وبعدها أرجعلك بالأرقام.']];
 draw()}
@@ -182,8 +188,12 @@ try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;pending=d;const s=da
 say(`الملف فيه ${d.orders.length} أوردر${s.length?` من ${nice(s[0])} لـ ${nice(s.at(-1))}`:''}. هيستبدل كل البيانات الحالية.`);$('byes').hidden=$('bno').hidden=false}catch(e){say('الملف ده مش نسخة احتياطية من الأداة.')}};
 $('byes').onclick=()=>{db=pending;done();reset();keep();report();say('البيانات رجعت.')};
 $('bno').onclick=()=>{done();say('')};
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US'),
+cost=(o,i)=>o.filter(x=>x.cause==i).reduce((s,x)=>s+(+x.val||0),0);
+function money(o){const v=causes.map((_,i)=>cost(o,i)),top=v.indexOf(Math.max(...v)),none=o.filter(x=>!x.val).length;
+return{text:v.some(x=>x)?`ملغي ومرتجع: ${fmt(v[2]+v[3])} ريال. أوردرات اتعطلت (نقص وتأخير): ${fmt(v[0]+v[1])} ريال. أكبر قيمة من "${causes[top]}".`:'',none:none?`${none} أوردر من غير قيمة، فالرقم الحقيقي ممكن يبقى أعلى.`:''}}
 function draw(){const[t,p]=cards[card];$('ct').textContent=t;$('cp').textContent=p;
-$('sol').hidden=!(card==3&&solKey!=null);if(!$('sol').hidden)$('sol').value=(db.sol||{})[solKey]??tips[solKey];
+$('sol').hidden=!(card==4&&solKey!=null);if(!$('sol').hidden)$('sol').value=(db.sol||{})[solKey]??tips[solKey];
 $('cn').textContent=`${card+1} من ${cards.length}`;$('prev').disabled=card==0;$('next').disabled=card==cards.length-1}
 const move=n=>{card=Math.min(cards.length-1,Math.max(0,card+n));draw()};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
