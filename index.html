@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة العمليات</title>
+<meta name="claude:search" content="أداة لمتابعة مشاكل أوردرات التجارة الإلكترونية على شكل لوحة رحلات المطار. تسجل فيها الأوردرات اللي فيها مشكلة، وتشوف تقرير بالمؤشرات والأسباب واقتراح حل.">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#171a20;--flap:#262b34;--ink:#f3efe4;--dim:#9aa1ad;--sign:#ffc814;--late:#ff6f61;--ok:#63d49b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 Alexandria,Tahoma,sans-serif}
+header{background:var(--sign);color:var(--bg);display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:14px 32px}
+h1{font-size:26px;font-weight:800}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,nav span{font:600 14px Alexandria,Tahoma,sans-serif;border:2px solid var(--bg);background:none;color:var(--bg);padding:6px 16px}
+nav span.on,button[aria-pressed=true]{background:var(--bg);color:var(--sign)}
+nav span:not(.on){opacity:.55}
+button{cursor:pointer}button:focus-visible{outline:3px solid var(--ink)}
+main{max-width:1200px;margin:auto;padding:24px 32px}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;color:var(--dim)}
+.bar button{border-color:var(--sign);color:var(--sign)}.bar button[aria-pressed=true]{background:var(--sign);color:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px;margin-bottom:32px}
+h2{font-size:15px;font-weight:600;margin-bottom:8px}
+.flaps{display:flex;direction:ltr;justify-content:flex-end;gap:4px;font:700 68px/1 "Barlow Condensed",sans-serif}
+.f{background:linear-gradient(var(--flap) 49%,#0d0f13 49% 51%,#20242c 51%);min-width:48px;padding:12px 6px;text-align:center;border-radius:5px;perspective:300px}
+.f b{display:block}.flip b{animation:fl .14s linear 4}
+@keyframes fl{50%{transform:rotateX(90deg)}}
+.note{font-size:13px;color:var(--dim);margin-top:8px}.bad{color:var(--late)}.good{color:var(--ok)}
+.scroll{overflow-x:auto}
+table{width:100%;min-width:560px;border-collapse:separate;border-spacing:0 5px;text-align:right}
+th{font-weight:400;font-size:13px;color:var(--dim);text-align:right;padding:0 16px}
+td{background:var(--flap);padding:12px 16px;font-weight:600}
+td.n{font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--sign)}
+.tip{margin-top:28px;border:3px solid var(--sign);padding:18px 22px}
+.tip p{font-size:19px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.flip b{animation:none}}
+[hidden]{display:none!important}
+input,select{font:600 16px Alexandria,Tahoma,sans-serif;background:var(--flap);color:var(--ink);border:2px solid transparent;border-radius:5px;padding:10px 12px;width:100%}
+input:focus,select:focus{outline:0;border-color:var(--sign)}
+label{display:block;font-size:13px;color:var(--dim)}
+.line{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+details{margin:14px 0}#form{margin-bottom:24px}summary{cursor:pointer;color:var(--sign);margin-bottom:10px}
+main button{border-color:var(--sign);color:var(--sign)}
+main .go{background:var(--sign);color:var(--bg);padding:11px 16px}
+main button[aria-pressed=true]{color:var(--bg);background:var(--sign)}
+.total{max-width:260px;margin-top:24px}
+tr.new td{animation:fl .14s linear 4}
+@media (prefers-reduced-motion:reduce){tr.new td{animation:none}}
+.period{margin-bottom:24px}.period .line{margin-top:12px}
+input[type=date]{color-scheme:dark}
+textarea{width:100%;min-height:110px;font:600 20px/1.7 Alexandria,Tahoma,sans-serif;background:var(--flap);color:var(--ink);border:2px solid var(--sign);border-radius:5px;padding:12px}
+.card{border:3px solid var(--sign);padding:32px;min-height:300px}.card h2{color:var(--sign);font-size:18px}.card p{font-size:28px;font-weight:600;line-height:1.8}
+.step{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+<h1>لوحة العمليات</h1>
+<nav aria-label="صفحات الأداة"><button data-v="log" aria-pressed="true">التسجيل</button><button data-v="rep" aria-pressed="false">التقرير</button><button data-v="talk" aria-pressed="false">هتقول إيه</button></nav>
+</header>
+<main>
+<div id="log">
+<form id="form" autocomplete="off">
+<div class="line">
+<label>رقم الفاتورة<input id="inv" required></label>
+<label>المصدر<select id="src"><option>1 واتساب</option><option>2 تليفون</option><option>3 ويب سايت</option></select></label>
+<label>المشكلة<select id="cause"><option value="0">1 صنف ناقص</option><option value="1">2 تأخير المندوب</option><option value="2">3 إلغاء</option><option value="3">4 مرتجع</option></select></label>
+</div>
+<details id="more"><summary>تفاصيل الأوردر (F2)</summary>
+<div class="line">
+<label>الاستلام<input type="time" id="t1"></label>
+<label>التجهيز<input type="time" id="t2"></label>
+<label>خروج المندوب<input type="time" id="t3"></label>
+<label>التسليم<input type="time" id="t4"></label>
+<label>رجوع المندوب<input type="time" id="t5"></label>
+<label>اسم المندوب<input id="drv"></label>
+</div></details>
+<button class="go" id="save">سجل الأوردر</button>
+</form>
+<div class="scroll"><table><thead><tr><th>الفاتورة</th><th>المصدر</th><th>المشكلة</th><th>المندوب</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+<p class="note" id="msg" role="status"></p>
+<div class="line total"><label>تاريخ اليوم<input type="date" id="tdate"></label><label>إجمالي أوردراته<input type="number" min="0" id="total"></label></div>
+</div>
+<div class="period" id="period" hidden>
+<div><button data-p="day" aria-pressed="false">اليوم</button> <button data-p="week" aria-pressed="true">آخر 7 أيام</button> <button data-p="custom" aria-pressed="false">فترة محددة</button></div>
+<div class="line">
+<label class="cust" hidden>من<input type="date" id="from"></label><label class="cust" hidden>إلى<input type="date" id="to"></label>
+<label>قارن من (اختياري)<input type="date" id="cfrom"></label><label>قارن إلى<input type="date" id="cto"></label>
+</div><p class="note" id="basis" role="status"></p></div>
+<div id="rep" hidden>
+<section class="kpis" id="kpis"></section>
+<div class="scroll"><table><thead><tr><th>سبب المشكلة</th><th>المرات</th><th>من إجمالي المشاكل</th><th>مقارنة بالفترة التانية</th><th>الحالة</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section class="tip"><h2>اقتراح الأداة</h2><p id="tip"></p><div class="note" id="why"></div></section>
+<section style="margin-top:28px"><h2>النسخة الاحتياطية</h2>
+<p class="note bad" id="warn"></p>
+<p><button id="bsave">حفظ نسخة</button> <button id="bload">استرجاع نسخة</button> <button id="byes" class="go" hidden>تأكيد الاستبدال</button> <button id="bno" hidden>إلغاء</button></p>
+<input type="file" id="file" accept=".json" hidden><p class="note" id="bmsg" role="status"></p></section>
+</div>
+<div id="talk" hidden><section class="card" aria-live="polite"><h2 id="ct"></h2><p id="cp"></p><textarea id="sol" aria-label="الحل بكلامك" hidden></textarea></section>
+<div class="step"><button id="prev">السابق</button><span id="cn"></span><button id="next">التالي</button></div></div>
+</main>
+<script>
+const causes=['صنف ناقص','تأخير المندوب','إلغاء','مرتجع'],
+tips=['راجع رصيد الأصناف اللي بتنقص أول كل شيفت، وجرّبها أسبوع.','حدد ساعات التأخير وجهّز أوردراتها بدري أو اطلب مندوب زيادة وقتها.','سجّل سبب كل إلغاء، وأكّد الأصناف والسعر والوقت مع العميل قبل التجهيز.','راجع الأوردر مع الفاتورة صنف صنف قبل خروج المندوب.'],
+F=['t1','t2','t3','t4','t5','drv'],$=i=>document.getElementById(i),
+day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')},
+esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let db={orders:[],totals:{}},edit=null,del=null,period='week',fresh=null;
+try{db=JSON.parse(localStorage.getItem('ops'))||db}catch(e){}
+function keep(){try{localStorage.setItem('ops',JSON.stringify(db));$('msg').textContent=''}catch(e){$('msg').textContent='المتصفح مش قادر يحفظ البيانات؛ هتضيع لما تقفل الصفحة.'}}
+function list(){const t=db.orders.filter(o=>o.date==day()).reverse();
+$('list').innerHTML=t.map(o=>`<tr class="${o.id==fresh?'new':''}"><td>${esc(o.inv)}</td><td>${esc(o.src.slice(2))}</td><td class="bad">${causes[o.cause]}</td><td>${esc(o.drv||'')}</td><td><button data-e="${o.id}">تعديل</button> <button data-d="${o.id}">${del==o.id?'تأكيد المسح':'مسح'}</button></td></tr>`).join('')||'<tr><td colspan="5">مفيش مشاكل متسجلة النهارده. اكتب رقم الفاتورة وابدأ.</td></tr>';
+$('total').value=db.totals[$('tdate').value]??''}
+$('form').onsubmit=e=>{e.preventDefault();const inv=$('inv').value.trim();if(!inv)return;
+const old=db.orders.find(o=>o.id==edit),o={id:old?old.id:Date.now(),date:old?old.date:day(),inv,src:$('src').value,cause:+$('cause').value};
+F.forEach(k=>o[k]=$(k).value);
+old?Object.assign(old,o):db.orders.push(o);fresh=o.id;reset();keep();list()};
+function reset(){edit=null;$('form').reset();$('more').open=false;$('save').textContent='سجل الأوردر';$('inv').focus()}
+$('form').onkeydown=e=>{if(e.key=='Enter'&&e.target.tagName!='BUTTON'&&e.target.tagName!='SUMMARY'){e.preventDefault();$('form').requestSubmit()}if(e.key=='Escape')reset()};
+addEventListener('keydown',e=>{if(e.key=='F2'&&!$('log').hidden){e.preventDefault();$('more').open=!$('more').open;$($('more').open?'t1':'inv').focus()}});
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=+(b.dataset.e||b.dataset.d),o=db.orders.find(x=>x.id==id);
+if(b.dataset.e){edit=id;['inv','src','cause',...F].forEach(k=>$(k).value=o[k]??'');$('more').open=F.some(k=>o[k]);$('save').textContent='احفظ التعديل';$('inv').focus()}
+else if(del==id){db.orders=db.orders.filter(x=>x.id!=id);del=null;if(edit==id)reset();keep();list()}
+else{del=id;list()}};
+$('tdate').value=$('tdate').max=day();$('tdate').onchange=list;
+$('total').oninput=()=>{const v=$('total').value,d=$('tdate').value;if(!d)return;v===''?delete db.totals[d]:db.totals[d]=+v;keep()};
+const shift=(s,n)=>new Date(Date.parse(s+'T00:00Z')+n*864e5).toISOString().slice(0,10),
+span=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5)+1,
+nice=s=>s.split('-').reverse().join('/'),
+view=id=>[...document.querySelectorAll(id)];
+let cards=[],card=0,current='log',solKey=null;
+function stats(a,b){const o=db.orders.filter(x=>x.date>=a&&x.date<=b),
+used=[...new Set([...o.map(x=>x.date),...Object.keys(db.totals).filter(d=>d>=a&&d<=b)])],
+missing=used.filter(d=>db.totals[d]==null||db.totals[d]<o.filter(x=>x.date==d).length).sort(),
+full=used.length>0&&!missing.length,total=used.reduce((s,d)=>s+(db.totals[d]||0),0),
+avg=(i,j)=>{const m=s=>s.split(':').reduce((h,n)=>h*60+ +n,0),v=o.filter(x=>x[i]&&x[j]).map(x=>(m(x[j])-m(x[i])+1440)%1440);return v.length?Math.round(v.reduce((s,n)=>s+n)/v.length):null},
+c=causes.map((_,i)=>o.filter(x=>x.cause==i).length);
+return{o,c,used,missing,full,total,v:[full?total:null,full&&total?Math.round(o.length/total*1000)/10:null,avg('t1','t2'),avg('t3','t4')],daily:full?Math.round(total/used.length*10)/10:null}}
+function ranges(){let a,b;if(period=='custom'){a=$('from').value;b=$('to').value}else{b=day();a=day(period=='day'?0:6)}
+if(!a||!b||a>b)return{err:'اختار تاريخ البداية والنهاية بالترتيب.'};
+let x=$('cfrom').value,y=$('cto').value;
+if(!x&&!y){y=shift(a,-1);x=shift(y,1-span(a,b))}else if(!x||!y||x>y)return{err:'كمّل تاريخين المقارنة بالترتيب، أو سيبهم فاضيين.'};
+return{a,b,x,y,overlap:x<=b&&y>=a}}
+const gap=(s,name)=>!s.used.length?`مفيش بيانات في ${name}.`:s.missing.length?`في ${name} الإجمالي ناقص أو أقل من المسجل يوم: ${s.missing.map(nice).join('، ')}.`:'';
+function verdict(n,o){if(n==null||o==null)return['مفيش حكم',''];const d=Math.round((n-o)*10)/10;return d==0?['ثابت','']:d<0?[`تحسن (أقل ${-d})`,'good']:[`تراجع (أزيد ${d})`,'bad']}
+function report(){remind();const r=ranges(),err=r.err,none={o:[],c:[0,0,0,0],used:[],missing:[],full:false,total:0,v:[null,null,null,null],daily:null},
+d=err?none:stats(r.a,r.b),q=err?none:stats(r.x,r.y),n=d.o.length,m=q.o.length,max=Math.max(...d.c),tie=d.c.filter(x=>x==max).length>1,top=d.c.indexOf(max),ok=d.full&&q.full;
+$('basis').textContent=err||[`الفترة: ${nice(r.a)} إلى ${nice(r.b)}، والمقارنة: ${nice(r.x)} إلى ${nice(r.y)}.`,gap(d,'الفترة الحالية'),gap(q,'فترة المقارنة'),r.overlap?'خلي بالك: الفترتين متداخلتين.':'','متوسط الوقت من الأوردرات المسجلة بس.'].filter(Boolean).join(' ');
+const names=['عدد الأوردرات','نسبة المشاكل %','متوسط التجهيز (دقيقة)','متوسط التوصيل (دقيقة)'],goal=[null,5,12,40];
+$('kpis').innerHTML=names.map((t,i)=>{const v=d.v[i],g=goal[i];let j=['مفيش حكم',''];
+if(i)j=verdict(v,q.v[i]);else if(d.daily!=null&&q.daily!=null)j=[`${d.daily} في اليوم مقابل ${q.daily}`,''];
+return`<div><h2>${t}</h2><div class="flaps" role="img" aria-label="${v??'لا يوجد'}">${[...String(v??'–')].map(x=>`<span class="f flip"><b>${x}</b></span>`).join('')}</div>${g?`<div class="note ${v==null?'':v>g?'bad':'good'}">الهدف ${g}</div>`:''}<div class="note ${j[1]}">${j[0]}</div></div>`}).join('');
+$('rows').innerHTML=causes.map((t,i)=>{const s=n?Math.round(d.c[i]/n*100):0;let w=['مفيش حكم',''];
+if(ok&&d.total&&q.total){const diff=Math.round((d.c[i]/d.total-q.c[i]/q.total)*1000)/10;w=diff>0?['زاد','bad']:diff<0?['قل','good']:['ثابت','']}
+return`<tr><td>${t}</td><td class="n">${d.c[i]}</td><td>${s}%</td><td class="${w[1]}">${w[0]} (${d.c[i]} مقابل ${q.c[i]})</td><td class="${max&&d.c[i]==max?'bad':''}">${max&&d.c[i]==max?'ابدأ بيها':'متابعة'}</td></tr>`}).join('');
+const clear=n>0&&!tie;
+$('tip').textContent=!n?'سجّل أول مشكلة عشان يطلع اقتراح.':tie?'أكتر من سبب متساويين؛ استنى بيانات أكتر قبل ما تقترح حل.':tips[top];
+$('why').textContent=clear?`${causes[top]}: ${max} من ${n} مشاكل`:'';
+solKey=clear?top:null;
+const when=err?'':period=='day'?'النهارده':`من ${nice(r.a)} لـ ${nice(r.b)}`;
+cards=[['الوضع',err||(d.full?`${when} كان عندنا ${d.total} أوردر، منهم ${n} فيهم مشكلة${d.total?` (${d.v[1]}%)`:''}.`:gap(d,'الفترة الحالية'))],
+['المقارنة',err||(ok&&d.v[1]!=null&&q.v[1]!=null?(d.v[1]==q.v[1]?`نسبة المشاكل ثابتة على ${d.v[1]}%`:`نسبة المشاكل ${d.v[1]<q.v[1]?'نزلت':'زادت'} من ${q.v[1]}% لـ ${d.v[1]}%`)+`، مقارنة بالفترة من ${nice(r.x)} لـ ${nice(r.y)}.`:gap(d,'الفترة الحالية')+' '+gap(q,'فترة المقارنة')||'مفيش أوردرات كفاية للمقارنة.')],
+['السبب',clear?`أكتر مشكلة هي "${causes[top]}"، اتكررت ${max} من ${n}.`:$('tip').textContent],
+['الحل',clear?'اقتراحي:':'لسه مفيش سبب واضح نبني عليه حل.'],
+['الطلب',clear?'محتاج موافقتك نجرب الحل ده أسبوع، ونراجع الأرقام بعده.':'محتاجين نكمّل تسجيل أسبوع كمان، وبعدها أرجعلك بالأرقام.']];
+draw()}
+let pending=null,dl=null;
+window.claude?.use('downloads').then(x=>{dl=x});
+const say=t=>$('bmsg').textContent=t,dates=d=>[...d.orders.map(o=>o.date),...Object.keys(d.totals)].sort();
+function remind(){const since=db.backupAt||dates(db)[0];$('warn').textContent=since&&span(since,day())>7?'عدى أكتر من 7 أيام من غير نسخة احتياطية.':''}
+$('bsave').onclick=async()=>{if(!dl){if(window.claude)return say('الحفظ مش متاح هنا.');
+const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));l.download=`operations-backup-${day()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);db.backupAt=day();keep();remind();return say('اتبعتت للتنزيلات. اتأكد إن الملف موجود.')}
+try{await dl.save({filename:`operations-backup-${day()}.json`,data:JSON.stringify(db)});db.backupAt=day();keep();remind();say('النسخة اتحفظت.')}catch(e){say('النسخة ما اتحفظتش. جرب تاني.')}};
+const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s),
+valid=d=>d&&Array.isArray(d.orders)&&d.totals&&d.orders.every(o=>o&&typeof o.id=='number'&&isDate(o.date)&&typeof o.inv=='string'&&typeof o.src=='string'&&causes[o.cause])&&Object.entries(d.totals).every(([k,v])=>isDate(k)&&typeof v=='number');
+const done=()=>{pending=null;$('byes').hidden=$('bno').hidden=true};
+$('bload').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;done();
+try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;pending=d;const s=dates(d);
+say(`الملف فيه ${d.orders.length} أوردر${s.length?` من ${nice(s[0])} لـ ${nice(s.at(-1))}`:''}. هيستبدل كل البيانات الحالية.`);$('byes').hidden=$('bno').hidden=false}catch(e){say('الملف ده مش نسخة احتياطية من الأداة.')}};
+$('byes').onclick=()=>{db=pending;done();reset();keep();report();say('البيانات رجعت.')};
+$('bno').onclick=()=>{done();say('')};
+function draw(){const[t,p]=cards[card];$('ct').textContent=t;$('cp').textContent=p;
+$('sol').hidden=!(card==3&&solKey!=null);if(!$('sol').hidden)$('sol').value=(db.sol||{})[solKey]??tips[solKey];
+$('cn').textContent=`${card+1} من ${cards.length}`;$('prev').disabled=card==0;$('next').disabled=card==cards.length-1}
+const move=n=>{card=Math.min(cards.length-1,Math.max(0,card+n));draw()};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+addEventListener('keydown',e=>{if(current!='talk'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key=='ArrowLeft')move(1);if(e.key=='ArrowRight')move(-1)});
+$('sol').oninput=()=>{(db.sol=db.sol||{})[solKey]=$('sol').value;keep()};
+view('[data-v]').forEach(b=>b.onclick=()=>{current=b.dataset.v;['log','rep','talk'].forEach(i=>$(i).hidden=i!=current);$('period').hidden=current=='log';view('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x==b));if(current=='log')list();else{card=0;report()}});
+view('[data-p]').forEach(b=>b.onclick=()=>{period=b.dataset.p;view('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x==b));view('.cust').forEach(x=>x.hidden=period!='custom');report()});
+['from','to','cfrom','cto'].forEach(i=>$(i).onchange=report);
+list();$('inv').focus();
+</script>
+</body>
+</html>
