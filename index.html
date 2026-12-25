@@ -53,6 +53,82 @@ input[type=date]{color-scheme:dark}
 textarea{width:100%;min-height:110px;font:600 20px/1.7 Alexandria,Tahoma,sans-serif;background:var(--flap);color:var(--ink);border:2px solid var(--sign);border-radius:5px;padding:12px}
 .card{border:3px solid var(--sign);padding:32px;min-height:300px}.card h2{color:var(--sign);font-size:18px}.card p{font-size:28px;font-weight:600;line-height:1.8}
 .step{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.board, .brief{margin-bottom:28px}
+#period button{margin-bottom:6px}
+#period .line{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:440px}
+.coverage{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:8px;color:var(--dim);font-size:13px}
+.coverage > span{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}
+.coverage .covered{white-space:nowrap}
+.coverage .covered::before{content:"· ";color:var(--dim)}
+.coverage strong{color:var(--ink);font-weight:600}
+.kpis.now{grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px;gap:28px}
+.now .flaps{flex-wrap:wrap;row-gap:4px}
+.kpis.now h2,.brief h2{letter-spacing:0}
+.delta{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;min-height:28px;margin:-12px 0 20px;font-weight:600}
+.delta strong{font-size:15px}
+.board table{min-width:0}
+.board th,.board td{padding-inline:14px}
+.board td bdi{white-space:nowrap}
+.board td:last-child,.board th:last-child{width:32%}
+.board .n{color:var(--ink)}
+.board td small{margin-inline-start:6px;color:var(--dim);font:400 12px Alexandria,Tahoma,sans-serif}
+.foldset{margin-top:18px;max-width:720px}
+.foldset details{margin:0;border-top:1px solid var(--flap)}
+.foldset summary{padding:12px 0;margin:0;font-size:14px}
+.foldset details > div,.foldset details > form{padding:2px 0 16px}
+.foldset p + p{margin-top:10px}
+.goals .board{margin-bottom:10px}
+.goals input{max-width:95px;background:var(--bg);padding:6px 8px}
+.brief{max-width:760px;margin-inline:auto}
+.briefhead{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.briefhead h2{font-size:21px;font-weight:800;margin:0}
+.briefhead select{width:auto;max-width:215px;padding:6px 10px}
+.brief .coverage{margin:0 0 16px}
+.brief .kpis{margin-bottom:12px}
+.briefList{list-style:none;padding:0;margin:0 0 14px}
+.briefList li{display:grid;grid-template-columns:180px minmax(0,1fr);gap:12px;align-items:start;padding:10px 13px;background:var(--flap);margin-bottom:5px}
+.briefList h3{color:var(--dim);font-size:13px;font-weight:600}
+.briefList p{white-space:pre-line;overflow-wrap:anywhere;font-size:14px}
+.briefActions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.briefEdit{margin-top:16px;max-width:620px}
+.briefEdit label{margin-bottom:10px}
+.briefEdit textarea{display:block;margin-top:4px;min-height:68px;resize:vertical;font:600 16px/1.6 Alexandria,Tahoma,sans-serif;border:2px solid transparent}
+.briefEdit textarea:focus{outline:0;border-color:var(--sign)}
+.briefEdit:disabled,button:disabled{opacity:.55;cursor:default}
+@media(max-width:620px){
+  #rep .kpis.now,#talk .kpis.now{gap:14px}
+  #rep .now .flaps,#talk .now .flaps{font-size:42px;gap:2px;row-gap:3px}
+  #rep .now .f,#talk .now .f{min-width:25px;padding:8px 3px}
+  .board th,.board td{padding-inline:8px}
+  .board th{font-size:12px}
+  .board td{font-size:13px}
+  .board .n{font-size:26px}
+  .board td small{display:block;margin:4px 0 0;font-size:10px}
+  .briefList li{grid-template-columns:1fr;gap:3px}
+  .coverage .covered::before{content:none}
+}
+@media(max-width:420px){
+  #talk .briefhead select{max-width:148px;font-size:15px}
+  #period [role=group]{display:flex;flex-wrap:wrap;gap:4px}
+  #period button{font-size:12px;padding-inline:8px}
+  .briefActions button{padding-inline:10px}
+}
+@media print{
+  @page{size:A4;margin:14mm}
+  body.brief-print{background:#fff;color:#151515;font:400 12pt/1.55 Alexandria,Tahoma,sans-serif}
+  body.brief-print :is(header,#period,#log,#rep,.briefEdit,.briefActions,#copymsg,.briefhead select){display:none!important}
+  body.brief-print main{padding:0}
+  body.brief-print .brief{max-width:none}
+  body.brief-print .briefhead h2{font-size:22pt}
+  body.brief-print .briefhead h2::before{content:"إقلاع · "}
+  body.brief-print :is(.coverage,.coverage strong,.briefList h3){color:#303030}
+  body.brief-print .briefList li{break-inside:avoid;background:white;border-top:1px solid #ccc;grid-template-columns:41mm 1fr;padding:3mm 0;gap:3mm;margin:0}
+  body.brief-print .briefList p{font-size:11pt}
+  body.brief-print .brief .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12mm;margin:4mm 0 6mm}
+  body.brief-print .brief .flaps{font-size:31pt;gap:1px}
+  body.brief-print .brief .f{background:none;min-width:0;padding:0 1px;color:#151515}
+  body.brief-print .brief .flip b{animation:none}
+}
 </style>
 </head>
 <body>
@@ -69,7 +145,7 @@ textarea{width:100%;min-height:110px;font:600 20px/1.7 Alexandria,Tahoma,sans-se
 <label>المشكلة<select id="cause"><option value="0">1 صنف ناقص</option><option value="1">2 تأخير المندوب</option><option value="2">3 إلغاء</option><option value="3">4 مرتجع</option></select></label>
 </div>
 <div class="line" style="margin-top:12px"><label>قيمة الأوردر بالريال (اختياري)<input type="number" min="0" step="0.01" id="val"></label></div>
-<details id="more"><summary>تفاصيل الأوردر (F2)</summary>
+<details id="more"><summary aria-keyshortcuts="F2">تفاصيل الأوردر</summary>
 <div class="line">
 <label>الاستلام<input type="time" id="t1"></label>
 <label>التجهيز<input type="time" id="t2"></label>
@@ -85,27 +161,45 @@ textarea{width:100%;min-height:110px;font:600 20px/1.7 Alexandria,Tahoma,sans-se
 <div class="line total"><label>تاريخ اليوم<input type="date" id="tdate"></label><label>إجمالي أوردراته<input type="number" min="0" id="total"></label></div>
 </div>
 <div class="period" id="period" hidden>
-<div><button data-p="day" aria-pressed="false">اليوم</button> <button data-p="week" aria-pressed="true">آخر 7 أيام</button> <button data-p="custom" aria-pressed="false">فترة محددة</button></div>
-<div class="line">
-<label class="cust" hidden>من<input type="date" id="from"></label><label class="cust" hidden>إلى<input type="date" id="to"></label>
-<label>قارن من (اختياري)<input type="date" id="cfrom"></label><label>قارن إلى<input type="date" id="cto"></label>
-</div><p class="note" id="basis" role="status"></p></div>
+<div aria-label="فترة التقرير" role="group"><button data-p="day" aria-pressed="false">اليوم</button> <button data-p="week" aria-pressed="true">آخر 7 أيام</button> <button data-p="month" aria-pressed="false">الشهر ده</button> <button data-p="custom" aria-pressed="false">فترة محددة</button></div>
+<div class="line cust" hidden>
+<label>من<input type="date" id="from"></label><label>إلى<input type="date" id="to"></label>
+</div>
+<details id="manualCompare"><summary>فترة المقارنة</summary><div class="line">
+<label>قارن من<input type="date" id="cfrom"></label><label>قارن إلى<input type="date" id="cto"></label>
+</div></details>
+<div class="coverage" id="basis" role="status"></div></div>
 <div id="rep" hidden>
-<section class="kpis" id="kpis"></section>
-<div class="scroll"><table><thead><tr><th>سبب المشكلة</th><th>المرات</th><th>من إجمالي المشاكل</th><th>مقارنة بالفترة التانية</th><th>الحالة</th></tr></thead><tbody id="rows"></tbody></table></div>
-<section class="tip"><h2>الأثر بالريال</h2><p id="money"></p><div class="note" id="mnote"></div></section>
-<section class="tip"><h2>اقتراح الأداة</h2><p id="tip"></p><div class="note" id="why"></div></section>
-<section style="margin-top:28px"><h2>النسخة الاحتياطية</h2>
+<section class="kpis now" id="kpis"></section>
+<div id="delta" class="delta"></div>
+<section class="board"><h2>أسباب المشاكل</h2><table><thead><tr><th scope="col">السبب</th><th scope="col" id="hereCol">الفترة الحالية</th><th scope="col" id="thereCol">المقارنة</th></tr></thead><tbody id="rows"></tbody></table></section>
+<div class="foldset" id="foldset">
+<details id="timing"><summary>تحليل التوقيتات</summary><form class="goals" id="goalForm" autocomplete="off" novalidate>
+<section class="board"><h2>توقيتات الأوردرات اللي فيها مشاكل</h2><table><thead><tr><th scope="col">المرحلة</th><th scope="col">المتوسط · دقيقة</th><th scope="col">الهدف · دقيقة</th></tr></thead><tbody id="timingRows"></tbody></table></section>
+<p id="bottleneck"></p><p><button class="go" type="submit">حفظ الأهداف</button></p><p id="goalMsg" class="note" role="status" hidden></p></form></details>
+<details id="solutions"><summary>اقتراحات الأداة</summary><div id="suggestionBody"></div></details>
+<details><summary>الأثر بالريال</summary><div><p id="money"></p><div class="note" id="mnote"></div></div></details>
+<details><summary>النسخة الاحتياطية</summary><div>
 <p class="note bad" id="warn"></p>
 <p><button id="bsave">حفظ نسخة</button> <button id="bload">استرجاع نسخة</button> <button id="byes" class="go" hidden>تأكيد الاستبدال</button> <button id="bno" hidden>إلغاء</button></p>
-<input type="file" id="file" accept=".json" hidden><p class="note" id="bmsg" role="status"></p></section>
+<input type="file" id="file" accept=".json" hidden><p class="note" id="bmsg" role="status"></p></div></details>
 </div>
-<div id="talk" hidden><section class="card" aria-live="polite"><h2 id="ct"></h2><p id="cp"></p><textarea id="sol" aria-label="الحل بكلامك" hidden></textarea></section>
-<div class="step"><button id="prev">السابق</button><span id="cn"></span><button id="next">التالي</button></div></div>
+</div>
+<div id="talk" hidden><section class="brief">
+<div class="briefhead"><h2>موجز الإدارة</h2><select id="briefMonth" aria-label="شهر الموجز"></select></div>
+<div class="coverage" id="briefBasis"></div>
+<section class="kpis now" id="briefKpis"></section>
+<ol class="briefList" id="briefList"></ol>
+<div class="briefActions"><button class="go" id="copyBrief">نسخ</button><button id="printBrief">طباعة / PDF</button><button id="editBrief" aria-expanded="false" aria-controls="briefEdit">إجراء الشهر</button></div>
+<p class="note" id="copymsg" role="status" hidden></p>
+<form class="briefEdit" id="briefEdit" hidden autocomplete="off">
+<label>الإجراء اللي اتعمل<textarea id="briefAction" maxlength="160" rows="2"></textarea></label>
+<label>القرار المطلوب<textarea id="briefDecision" maxlength="160" rows="2"></textarea></label>
+<button class="go" type="submit">حفظ</button> <button id="cancelBrief" type="button">إلغاء</button>
+</form></section></div>
 </main>
 <script>
 const causes=['صنف ناقص','تأخير المندوب','إلغاء','مرتجع'],
-tips=['راجع رصيد الأصناف اللي بتنقص أول كل شيفت، وجرّبها أسبوع.','حدد ساعات التأخير وجهّز أوردراتها بدري أو اطلب مندوب زيادة وقتها.','سجّل سبب كل إلغاء، وأكّد الأصناف والسعر والوقت مع العميل قبل التجهيز.','راجع الأوردر مع الفاتورة صنف صنف قبل خروج المندوب.'],
 F=['t1','t2','t3','t4','t5','drv','val'],$=i=>document.getElementById(i),
 day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')},
 esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -147,7 +241,7 @@ let db={orders:[],totals:{}},edit=null,del=null,period='week',fresh=null;
 try{db=JSON.parse(localStorage.getItem('ops'))||db}catch(e){}
 function keep(next=db){try{localStorage.setItem('ops',JSON.stringify(next));db=next;$('msg').textContent='';return true}catch(e){$('msg').textContent='المتصفح مش قادر يحفظ البيانات؛ هتضيع لما تقفل الصفحة.';return false}}
 function list(){const d=$('tdate').value,t=db.orders.filter(o=>o.date===d).reverse();
-$('list').innerHTML=t.map(o=>`<tr class="${rowId(o)===fresh?'new':''}"><td>${esc(o.inv)}</td><td>${esc(o.src.slice(2))}</td><td class="bad">${causes[o.cause]}</td><td>${esc(o.drv||'')}</td><td><button data-e="${esc(rowId(o))}">تعديل</button> <button data-d="${esc(rowId(o))}">${del===rowId(o)?'تأكيد المسح':'مسح'}</button></td></tr>`).join('')||'<tr><td colspan="5">'+(d===day()?'مفيش مشاكل متسجلة النهارده. اكتب رقم الفاتورة وابدأ.':'مفيش مشاكل متسجلة في اليوم ده.')+'</td></tr>';
+$('list').innerHTML=t.map(o=>`<tr class="${rowId(o)===fresh?'new':''}"><td>${esc(o.inv)}</td><td>${esc(o.src.slice(2))}</td><td class="bad">${causes[o.cause]}</td><td>${esc(o.drv||'')}</td><td><button data-e="${esc(rowId(o))}">تعديل</button> <button data-d="${esc(rowId(o))}">${del===rowId(o)?'تأكيد المسح':'مسح'}</button></td></tr>`).join('')||'<tr><td colspan="5">'+(d===day()?'مفيش مشاكل متسجلة النهارده.':'مفيش مشاكل متسجلة في اليوم ده.')+'</td></tr>';
 $('total').value=db.totals[d]??''}
 $('form').onsubmit=e=>{
   e.preventDefault();const inv=$('inv').value.trim(),date=$('tdate').value;
@@ -194,7 +288,7 @@ const shift=(s,n)=>new Date(Date.parse(s+'T00:00Z')+n*864e5).toISOString().slice
 span=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5)+1,
 nice=s=>s.split('-').reverse().join('/'),
 view=id=>[...document.querySelectorAll(id)];
-let cards=[],card=0,current='log',solKey=null;
+let current='log';
 function stats(a,b){
   const grouped=new Map(),byDay=new Map();
   for(const o of db.orders){
@@ -213,7 +307,7 @@ function stats(a,b){
     const reasons=new Set(g.map(x=>+x.cause));for(const i of reasons)if(i in c)c[i]++;
     const latest=g.at(-1),terminal=g.findLast(x=>+x.cause>=2),money=g.findLast(x=>x.val!=null&&x.val!==''&&Number.isFinite(+x.val)&&+x.val>=0);
     const durations=(i,j)=>{for(let r=g.length-1;r>=0;r--){const v=timeValues(g[r]);if(v&&v[i]!==null&&v[j]!==null)return v[j]-v[i]}return null};
-    return {...latest,cause:+(terminal??latest).cause,val:money?.val??'',prep:durations(0,1),delivery:durations(2,3)};
+    return {...latest,cause:+(terminal??latest).cause,val:money?.val??'',prep:durations(0,1),delivery:durations(2,3),dispatch:durations(1,2),returnTrip:durations(3,4)};
   });
   const avg=k=>{const v=o.map(x=>x[k]).filter(x=>x!==null);return v.length?Math.round(v.reduce((s,n)=>s+n,0)/v.length):null};
   return {o,c,covered,elapsed,full,total,v:[full?total:null,full&&total?Math.round(o.length/total*1000)/10:null,avg('prep'),avg('delivery')],daily:full?Math.round(total/elapsed*10)/10:null};
@@ -223,39 +317,156 @@ if(!validDate(a)||!validDate(b)||a>b||b>day())return{err:'اختار تاريخ 
 let x=$('cfrom').value,y=$('cto').value;
 if(!x&&!y){y=shift(a,-1);x=shift(y,1-span(a,b))}else if(!validDate(x)||!validDate(y)||x>y||y>day())return{err:'كمّل تاريخين المقارنة بالترتيب ولحد النهارده، أو سيبهم فاضيين.'};
 return{a,b,x,y,overlap:x<=b&&y>=a,unequal:span(a,b)!==span(x,y)}}
-const gap=(s,name)=>s.full?'':`اتسجل ${s.covered} من ${s.elapsed} أيام في ${name}.`;
-function verdict(n,o){if(n==null||o==null)return['مفيش حكم',''];const d=Math.round((n-o)*10)/10;return d==0?['ثابت','']:d<0?[`تحسن (أقل ${-d})`,'good']:[`تراجع (أزيد ${d})`,'bad']}
-function report(){remind();const r=ranges(),err=r.err,none={o:[],c:[0,0,0,0],full:false,covered:0,elapsed:0,total:0,v:[null,null,null,null],daily:null},
-d=err?none:stats(r.a,r.b),q=err?none:stats(r.x,r.y),n=d.o.length,m=q.o.length,max=Math.max(...d.c),tie=d.c.filter(x=>x==max).length>1,top=d.c.indexOf(max),ok=d.full&&q.full&&!r.overlap&&!r.unequal,reasonCount=d.c.reduce((sum,x)=>sum+x,0);
-$('basis').textContent=err||[`الفترة: ${nice(r.a)} إلى ${nice(r.b)}، والمقارنة: ${nice(r.x)} إلى ${nice(r.y)}.`,gap(d,'الفترة الحالية'),gap(q,'فترة المقارنة'),r.overlap?'خلي بالك: الفترتين متداخلتين.':'','متوسط الوقت من الأوردرات المسجلة بس.'].filter(Boolean).join(' ');
-const names=['عدد الأوردرات','نسبة المشاكل %','متوسط التجهيز (دقيقة)','متوسط التوصيل (دقيقة)'],goal=[null,5,12,40];
-$('kpis').innerHTML=names.map((t,i)=>{const v=d.v[i],g=goal[i];let j=['مفيش حكم',''];
-if(i&&ok)j=verdict(v,q.v[i]);else if(!i&&ok&&d.daily!=null&&q.daily!=null)j=[`${d.daily} في اليوم مقابل ${q.daily}`,''];
-return`<div><h2>${t}</h2><div class="flaps" role="img" aria-label="${v??'لا يوجد'}">${[...String(v??'–')].map(x=>`<span class="f flip"><b>${x}</b></span>`).join('')}</div>${g?`<div class="note ${v==null?'':v>g?'bad':'good'}">الهدف ${g}</div>`:''}<div class="note ${j[1]}">${j[0]}</div></div>`}).join('');
-$('rows').innerHTML=causes.map((t,i)=>{const s=reasonCount?Math.round(d.c[i]/reasonCount*100):0;let w=['مفيش حكم',''];
-if(ok&&d.total&&q.total){const diff=Math.round((d.c[i]/d.total-q.c[i]/q.total)*1000)/10;w=diff>0?['زاد','bad']:diff<0?['قل','good']:['ثابت','']}
-return`<tr><td>${t}</td><td class="n">${d.c[i]}</td><td>${s}%</td><td class="${w[1]}">${w[0]} (${d.c[i]} مقابل ${q.c[i]})</td><td class="${max&&d.c[i]==max?'bad':''}">${max&&d.c[i]==max?'ابدأ بيها':'متابعة'}</td></tr>`}).join('');
-const clear=n>0&&!tie;
-$('tip').textContent=!n?'سجّل أول مشكلة عشان يطلع اقتراح.':tie?'أكتر من سبب متساويين؛ استنى بيانات أكتر قبل ما تقترح حل.':tips[top];
-$('why').textContent=clear?`${causes[top]}: ${max} من ${reasonCount} مشاكل`:'';
-solKey=clear?top:null;
-const mo=money(d.o),before=money(q.o).text;
-$('money').textContent=mo.text||'اكتب قيمة الأوردر وانت بتسجل عشان يظهر الأثر.';
-$('mnote').textContent=[mo.none,before?'الفترة التانية: '+before:''].filter(Boolean).join(' ');
-const when=err?'':period=='day'?'النهارده':`من ${nice(r.a)} لـ ${nice(r.b)}`;
-cards=[['الوضع',err||(d.full?`${when} كان عندنا ${d.total} أوردر، منهم ${n} فيهم مشكلة${d.total?` (${d.v[1]}%)`:''}.`:gap(d,'الفترة الحالية'))],
-['المقارنة',err||(ok&&d.v[1]!=null&&q.v[1]!=null?(d.v[1]==q.v[1]?`نسبة المشاكل ثابتة على ${d.v[1]}%`:`نسبة المشاكل ${d.v[1]<q.v[1]?'نزلت':'زادت'} من ${q.v[1]}% لـ ${d.v[1]}%`)+`، مقارنة بالفترة من ${nice(r.x)} لـ ${nice(r.y)}.`:gap(d,'الفترة الحالية')+' '+gap(q,'فترة المقارنة')||'مفيش أوردرات كفاية للمقارنة.')],
-['السبب',clear?`أكتر مشكلة هي "${causes[top]}"، اتكررت ${max} من ${reasonCount}.`:$('tip').textContent],
-['الأثر',err||mo.text||'مفيش قيم متسجلة للفترة دي.'],
-['الحل',clear?'اقتراحي:':'لسه مفيش سبب واضح نبني عليه حل.'],
-['الطلب',clear?'محتاج موافقتك نجرب الحل ده أسبوع، ونراجع الأرقام بعده.':'محتاجين نكمّل تسجيل أسبوع كمان، وبعدها أرجعلك بالأرقام.']];
-draw()}
+const monthKey=s=>s.slice(0,7);
+const monthOK=s=>/^\d{4}-(0[1-9]|1[0-2])$/.test(s)&&validDate(`${s}-01`);
+function monthly(month=monthKey(day()),today=day()){
+  if(!monthOK(month)||month>monthKey(today)||month<'0001-02')return {err:'الشهر غير متاح.'};
+  const a=`${month}-01`,y0=shift(a,-1),x=`${monthKey(y0)}-01`;
+  const d=new Date(a+'T00:00Z');d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(0);
+  const last=d.toISOString().slice(0,10);
+  const n=Math.min(span(a,last),span(x,y0),month===monthKey(today)?Number(today.slice(8)):31);
+  return {a,b:shift(a,n-1),x,y:shift(x,n-1),overlap:false,unequal:false,monthly:true};
+}
+function reportRanges(){return period==='month'?monthly():ranges()}
+const percent=v=>v==null?'غير متاح':`${v}%`;
+const validCompare=(r,d,q)=>!r.err&&d.full&&q.full&&!r.overlap&&!r.unequal&&d.v[1]!=null&&q.v[1]!=null;
+function movement(r,d,q){
+  if(!validCompare(r,d,q))return ['',r.err||(!d.full||!q.full?'المقارنة غير مكتملة':r.overlap?'الفترتين متداخلتين':r.unequal?'مدّة الفترتين مختلفة':'المقارنة غير متاحة'),''];
+  const now=d.v[1],before=q.v[1];
+  if(now===before)return [`ثابتة عند ${percent(now)}`,'',''];
+  const down=now<before;
+  const relative=before?Math.abs((now-before)/before*100):null;
+  return [`${down?'قلت':'زادت'} من ${percent(before)} لـ ${percent(now)}`,relative===null?'':`${down?'تحسن':'زيادة'} ${fmt(relative>=1?Math.round(relative):relative)}%`,down?'good':'bad'];
+}
+const rdates=(a,b)=>a===b?nice(a):`${nice(a)} إلى ${nice(b)}`;
+const cover=s=>`اتسجل ${s.covered} من ${s.elapsed} أيام`;
+const formatChange=s=>esc(s).replace(/(\d+(?:\.\d+)?%)/g,'<bdi dir="ltr">$1</bdi>');
+const isolated=s=>`<bdi>${s}</bdi>`;
+function coverage(r,d,q){
+  if(r.err)return esc(r.err);
+  return [[r.a,r.b,d],[r.x,r.y,q]].map(([a,b,s],i)=>`<span><strong>${i?'المقارنة':'الفترة الحالية'}</strong> <bdi>${rdates(a,b)}</bdi><span class="covered">${cover(s)}</span></span>`).join('');
+}
+function flap(name,v){
+  return `<div><h2>${name}</h2><div class="flaps" role="img" aria-label="${v??'غير متاح'}">${[...String(v??'–')].map(c=>`<span class="f flip"><b>${c}</b></span>`).join('')}</div></div>`;
+}
+const noData=()=>({o:[],c:[0,0,0,0],covered:0,elapsed:0,full:false,total:0,v:[null,null,null,null]});
+function dataFor(r){return r.err?[noData(),noData()]:[stats(r.a,r.b),stats(r.x,r.y)]}
+const orderOf=s=>causes.map((_,i)=>i).sort((a,b)=>s.c[b]-s.c[a]||a-b);
+const stageNames=['التجهيز','انتظار الخروج','التوصيل','رجوع المندوب'];
+const stageKeys=['prep','dispatch','delivery','returnTrip'];
+function getAdditions(){const v=db.iqla;return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}
+function sample(s){
+  const goals=getAdditions().goals;
+  return stageKeys.map((k,i)=>{
+    const g=Array.isArray(goals)&&totalOK(goals[i])?goals[i]:null;
+    const values=s.o.map(o=>o[k]).filter(Number.isFinite),n=values.length;
+    const avg=n?values.reduce((a,b)=>a+b,0)/n:null;
+    const excess=g===null||avg===null?null:Math.round(10*(avg-g))/10;
+    return {name:stageNames[i],avg:avg===null?null:Math.round(avg*10)/10,n,g,excess};
+  });
+}
+function leaders(summary){const high=Math.max(0,...summary.map(x=>x.excess??0));return high>0?summary.filter(x=>x.excess===high):[]}
+function timings(s){
+  const data=sample(s),lead=leaders(data),withGoals=data.some(x=>x.excess!==null);
+  $('timingRows').innerHTML=data.map(({name,avg,n,g},i)=>`<tr><td>${name}</td><td class="n">${isolated(avg??'–')}${n?`<small>${n} أوردر</small>`:''}</td><td><input type="number" step="1" min="0" id="stageGoal${i}" value="${g??''}" aria-label="هدف ${name} بالدقيقة"></td></tr>`).join('');
+  $('bottleneck').textContent=lead.length?`أكبر تجاوز للهدف: ${lead.map(x=>x.name).join(' و')} (+${lead[0].excess} دقيقة)`:
+    withGoals?'المراحل اللي لها هدف وفيها توقيتات ضمن الهدف':data.some(x=>x.n)?'مفيش أهداف للمراحل اللي لها توقيتات':'مفيش توقيتات متسجلة';
+  $('bottleneck').className=lead.length?'bad':'';
+}
+function ideas(s){
+  const picks=orderOf(s).filter(i=>s.c[i]>0).slice(0,2),over=leaders(sample(s));
+  const actions=['افحص مخزون الأصناف الناقصة قبل بداية الشيفت وحدّث المتاح.','قارن وقت انتظار الخروج بوقت التوصيل قبل تغيير توزيع المندوبين.','أكّد الأصناف والوقت مع العميل قبل بدء التجهيز.','راجع الأصناف والكميات مع الفاتورة قبل خروج المندوب.'];
+  const stageActions=['جهّز الأصناف الأكثر طلبًا قبل وقت الذروة.','جرّب تثبيت مندوب لفترة الذروة بدل ما الأوردر الجاهز يستنى.','جرّب توزيع الرحلات حسب المنطقة.','اتفق على تسجيل وقت الرجوع وراجع وقت الرحلات الطويلة.'];
+  const out=picks.map(i=>`<p><strong>${causes[i]} · ${s.c[i]} أوردر</strong><br>${actions[i]}</p>`);
+  if(over.length===1){const x=over[0];out.push(`<p><strong>${x.name} · ${x.avg} دقيقة مقابل هدف ${x.g}</strong><br>${stageActions[stageNames.indexOf(x.name)]}</p>`)}
+  $('suggestionBody').innerHTML=out.join('')||'<p>مفيش مشاكل متسجلة</p>';
+}
+function report(){
+  remind();
+  const r=reportRanges(),[d,q]=dataFor(r),[line,relative,tone]=movement(r,d,q);
+  $('basis').innerHTML=coverage(r,d,q);
+  $('kpis').innerHTML=flap('إجمالي الأوردرات',d.v[0])+flap('نسبة المشاكل %',d.v[1]);
+  $('delta').innerHTML=`<span>${formatChange(line||relative)}</span>${line&&relative?`<strong class="${tone}">${formatChange(relative)}</strong>`:''}`;
+  $('hereCol').textContent=r.monthly?'الشهر ده':'الفترة الحالية';
+  $('thereCol').textContent=r.monthly?'الشهر اللي فات':'المقارنة';
+  $('rows').innerHTML=orderOf(d).map(i=>`<tr><td>${causes[i]}</td><td class="n">${isolated(r.err?'–':d.c[i])}</td><td class="n">${isolated(r.err?'–':q.c[i])}</td></tr>`).join('');
+  const mo=money(d.o),before=money(q.o).text;
+  $('money').textContent=mo.text||'مفيش أرقام لقيمة الأوردرات';
+  $('mnote').textContent=[mo.none,before?`فترة المقارنة: ${before}`:''].filter(Boolean).join(' ');
+  timings(d);ideas(d);
+}
+function showStatus(id,msg=''){const el=$(id);el.textContent=msg;el.hidden=!msg}
+$('goalForm').onsubmit=e=>{
+  e.preventDefault();
+  const inputs=stageNames.map((_,i)=>$(`stageGoal${i}`));
+  const invalid=inputs.find(el=>el.validity.badInput||el.value!==''&&!totalOK(el.valueAsNumber));
+  if(invalid){showStatus('goalMsg','الهدف لازم يكون عدد دقايق صحيح من صفر أو أكتر.');invalid.focus();return}
+  const goals=inputs.map(el=>el.value===''?null:el.valueAsNumber);
+  if(!keep({...db,iqla:{...getAdditions(),goals}})){showStatus('goalMsg','الأهداف ما اتحفظتش.');return}
+  const [d]=dataFor(reportRanges());timings(d);ideas(d);showStatus('goalMsg','الأهداف اتحفظت.');
+};
+document.querySelectorAll('#foldset details').forEach(el=>el.addEventListener('toggle',()=>{
+  if(el.open)document.querySelectorAll('#foldset details[open]').forEach(other=>{if(el!==other)other.open=false});
+}));
+const briefLabels=['كان عندنا كام؟','أكتر مشكلة إيه؟','عملنا إيه؟','النتيجة إيه؟','محتاجين قرار إيه؟'];
+const briefMonth=$('briefMonth');
+function refreshMonths(){
+  const now=monthKey(day()),selected=briefMonth.value||now,extras=getAdditions();
+  const keys=new Set([...dates(db).map(monthKey),...Object.keys(extras.briefs??{})]);
+  const cursor=new Date(`${now}-01T00:00Z`);
+  for(let i=0;i<12;i++){keys.add(monthKey(cursor.toISOString()));cursor.setUTCMonth(cursor.getUTCMonth()-1)}
+  const signed=[...keys].filter(key=>monthOK(key)&&key<=now&&key>='0001-02').sort().reverse();
+  const monthName=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'});
+  briefMonth.replaceChildren(...signed.map(key=>new Option(monthName.format(new Date(`${key}-01T00:00Z`)),key)));
+  briefMonth.value=signed.includes(selected)?selected:now;
+}
+const cleanText=v=>typeof v==='string'?v.trim().replace(/\s+/g,' ').slice(0,160):'';
+const briefNote=key=>{const obj=getAdditions().briefs?.[key];return {action:cleanText(obj?.action),decision:cleanText(obj?.decision)}};
+let copyText='';
+function drawBrief(){
+  const month=briefMonth.value,r=monthly(month),[d,q]=dataFor(r),[line,relative]=movement(r,d,q);
+  const list=orderOf(d),top=list.filter(i=>d.c[i]===d.c[list[0]]&&d.c[i]>0).map(i=>`${causes[i]} (${d.c[i]})`);
+  const edited=briefNote(month),carried=r.err?'':briefNote(monthKey(r.x)).action;
+  const result=[line,relative].filter(Boolean).join(' · ');
+  const rows=[r.err?'غير متاح':d.full?`${d.total} أوردر · ${d.o.length} أوردر فيه مشكلة`:`${d.o.length} أوردر فيه مشكلة متسجل · الإجمالي غير مكتمل`,
+    r.err?'غير متاح':top.join('، ')||'مفيش مشاكل متسجلة',
+    [edited.action,carried?`إجراء الشهر اللي فات: ${carried}`:''].filter(Boolean).join('\n')||'مفيش إجراء متسجل',
+    result,edited.decision||'مفيش قرار متسجل'];
+  $('briefBasis').innerHTML=coverage(r,d,q);
+  $('briefKpis').innerHTML=flap('نسبة المشاكل %',d.v[1])+flap('نسبة فترة المقارنة %',q.v[1]);
+  $('briefList').innerHTML=rows.map((x,i)=>`<li><h3>${briefLabels[i]}</h3><p>${i===3?formatChange(x):esc(x)}</p></li>`).join('');
+  copyText=r.err?'':['إقلاع | موجز الإدارة',`الفترة الحالية: ${rdates(r.a,r.b)} · ${cover(d)}`,`المقارنة: ${rdates(r.x,r.y)} · ${cover(q)}`,`نسبة المشاكل: ${percent(d.v[1])} | المقارنة: ${percent(q.v[1])}`,...briefLabels.map((k,i)=>`${k} ${rows[i]}`)].join('\n');
+  for(const id of ['editBrief','copyBrief','printBrief'])$(id).disabled=Boolean(r.err);
+}
+function editBrief(open){
+  $('briefEdit').hidden=!open;$('editBrief').setAttribute('aria-expanded',String(open));
+  if(open){const x=briefNote(briefMonth.value);$('briefAction').value=x.action;$('briefDecision').value=x.decision;$('briefAction').focus()}
+}
+briefMonth.onchange=()=>{editBrief(false);showStatus('copymsg');drawBrief()};
+$('editBrief').onclick=()=>{showStatus('copymsg');editBrief($('briefEdit').hidden)};
+$('cancelBrief').onclick=()=>{editBrief(false);$('editBrief').focus()};
+$('briefEdit').onsubmit=e=>{
+  e.preventDefault();const month=briefMonth.value;if(monthly(month).err)return;
+  const additions=getAdditions(),briefs={...additions.briefs};
+  const action=cleanText($('briefAction').value),decision=cleanText($('briefDecision').value);
+  if(action||decision)briefs[month]={action,decision};else delete briefs[month];
+  if(!keep({...db,iqla:{...additions,briefs}})){showStatus('copymsg','إجراء الشهر ما اتحفظش.');return}
+  editBrief(false);drawBrief();showStatus('copymsg','تم الحفظ.');$('editBrief').focus();
+};
+$('copyBrief').onclick=async()=>{
+  if(!copyText)return;
+  try{await navigator.clipboard.writeText(copyText);showStatus('copymsg','الموجز اتنسخ.');return}catch(e){}
+  const ta=document.createElement('textarea');ta.value=copyText;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;inset-inline-start:-9999px';document.body.append(ta);ta.select();
+  let copied=false;try{copied=document.execCommand('copy')}catch(e){}ta.remove();
+  showStatus('copymsg',copied?'الموجز اتنسخ.':'تعذّر النسخ.');$('copyBrief').focus();
+};
+$('printBrief').onclick=()=>{if(copyText)window.print()};
 let pending=null,dl=null;
 window.claude?.use('downloads').then(x=>{dl=x});
 const say=t=>$('bmsg').textContent=t,dates=d=>[...d.orders.map(o=>o.date),...Object.keys(d.totals)].sort();
 function remind(){const since=db.backupAt||dates(db)[0];$('warn').textContent=since&&span(since,day())>7?'عدى أكتر من 7 أيام من غير نسخة احتياطية.':''}
 $('bsave').onclick=async()=>{if(!dl){if(window.claude)return say('الحفظ مش متاح هنا.');
-const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));l.download=`operations-backup-${day()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);db.backupAt=day();keep();remind();return say('اتبعتت للتنزيلات. اتأكد إن الملف موجود.')}
+const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));l.download=`operations-backup-${day()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);db.backupAt=day();keep();remind();return say('النسخة اتحفظت في التنزيلات.')}
 try{await dl.save({filename:`operations-backup-${day()}.json`,data:JSON.stringify(db)});db.backupAt=day();keep();remind();say('النسخة اتحفظت.')}catch(e){say('النسخة ما اتحفظتش. جرب تاني.')}};
 const valid=d=>d&&Array.isArray(d.orders)&&d.totals&&d.orders.every(o=>o&&(typeof o.id==='number'||typeof o.id==='string')&&validDate(o.date)&&typeof o.inv==='string'&&typeof o.src==='string'&&causes[o.cause])&&Object.entries(d.totals).every(([k,v])=>validDate(k)&&typeof v==='number');
 const done=()=>{pending=null;$('byes').hidden=$('bno').hidden=true};
@@ -269,15 +480,22 @@ const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US'),
 cost=(o,i)=>o.filter(x=>x.cause==i).reduce((s,x)=>s+(+x.val||0),0);
 function money(o){const v=causes.map((_,i)=>cost(o,i)),top=v.indexOf(Math.max(...v)),none=o.filter(x=>!x.val).length;
 return{text:v.some(x=>x)?`ملغي ومرتجع: ${fmt(v[2]+v[3])} ريال. أوردرات اتعطلت (نقص وتأخير): ${fmt(v[0]+v[1])} ريال. أكبر قيمة من "${causes[top]}".`:'',none:none?`${none} أوردر من غير قيمة، فالرقم الحقيقي ممكن يبقى أعلى.`:''}}
-function draw(){const[t,p]=cards[card];$('ct').textContent=t;$('cp').textContent=p;
-$('sol').hidden=!(card==4&&solKey!=null);if(!$('sol').hidden)$('sol').value=(db.sol||{})[solKey]??tips[solKey];
-$('cn').textContent=`${card+1} من ${cards.length}`;$('prev').disabled=card==0;$('next').disabled=card==cards.length-1}
-const move=n=>{card=Math.min(cards.length-1,Math.max(0,card+n));draw()};
-$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-addEventListener('keydown',e=>{if(current!='talk'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key=='ArrowLeft')move(1);if(e.key=='ArrowRight')move(-1)});
-$('sol').oninput=()=>{(db.sol=db.sol||{})[solKey]=$('sol').value;keep()};
-view('[data-v]').forEach(b=>b.onclick=()=>{current=b.dataset.v;['log','rep','talk'].forEach(i=>$(i).hidden=i!=current);$('period').hidden=current=='log';view('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x==b));if(current=='log')list();else{card=0;report()}});
-view('[data-p]').forEach(b=>b.onclick=()=>{period=b.dataset.p;view('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x==b));view('.cust').forEach(x=>x.hidden=period!='custom');report()});
+view('[data-v]').forEach(b=>b.onclick=()=>{
+  current=b.dataset.v;
+  ['log','rep','talk'].forEach(i=>$(i).hidden=i!==current);
+  $('period').hidden=current!=='rep';
+  document.body.classList.toggle('brief-print',current==='talk');
+  view('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  if(current==='log')list();else if(current==='rep')report();else{showStatus('copymsg');refreshMonths();drawBrief()}
+});
+view('[data-p]').forEach(b=>b.onclick=()=>{
+  period=b.dataset.p;
+  view('[data-p]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  view('.cust').forEach(x=>x.hidden=period!=='custom');
+  $('manualCompare').hidden=period==='month';
+  if(period==='month')$('manualCompare').open=false;
+  report();
+});
 ['from','to','cfrom','cto'].forEach(i=>$(i).onchange=report);
 list();$('inv').focus();
 </script>
